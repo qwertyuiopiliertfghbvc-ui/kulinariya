@@ -69,6 +69,22 @@ ul.honest li{margin-bottom:7px;font-size:14px}
 .rev .who{font-weight:600}
 .rev .stars{color:#d99a2b;letter-spacing:2px}
 textarea{width:100%;padding:9px;border:1.5px solid #e0d3bf;border-radius:9px;font-size:14px;min-height:64px;font-family:inherit}
+.visitors{display:inline-flex;align-items:center;gap:7px;margin-top:12px;background:linear-gradient(180deg,#fffdf8,#fbf1de);border:1px solid #ecd9ba;border-radius:999px;padding:6px 16px 6px 8px;font-size:13px;color:#7a5c3a;box-shadow:0 2px 8px rgba(150,110,60,.10)}
+.visitors .vico{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#e8a23f,#c96a2b);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.visitors .vico svg{width:15px;height:15px;display:block}
+.visitors .vnum{font-weight:700;color:#c96a2b;font-size:16px;line-height:1;animation:vpop .5s ease}
+.visitors .vlabel{line-height:1}
+.visitors .vnote{font-size:11px;color:#a08c74;line-height:1.1}
+.visitors .vdot{width:7px;height:7px;border-radius:50%;background:#7db35c;margin-left:4px;flex:none;animation:vpulse 2.4s infinite}
+.visitors .vdot.off{background:#c9b394;animation:none}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 rgba(125,179,92,.45)}70%{box-shadow:0 0 0 7px rgba(125,179,92,0)}100%{box-shadow:0 0 0 0 rgba(125,179,92,0)}}
+@keyframes vpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.visitors .vdot{animation:none}.visitors .vnum{animation:none}}
+.rankrow{margin:10px 0 4px;font-size:15px}
+.rankbar{height:10px;background:#f3e8d7;border-radius:999px;overflow:hidden;margin:8px 0}
+.rankbar>div{height:100%;background:linear-gradient(90deg,#e8a23f,#c96a2b);border-radius:999px;transition:width .4s}
+.rankslist{margin:10px 0 0 20px;font-size:13.5px;color:#6f6152}
+.rankslist li.done{color:#3d7a35;font-weight:600}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#3d3229;color:#fff;padding:9px 18px;border-radius:999px;font-size:14px;display:none;z-index:60}
 .daybanner{background:linear-gradient(135deg,#ffe9d6,#ffd8b0);border:1px solid #f0cfa8;border-radius:14px;padding:11px 15px;margin-bottom:14px;font-weight:600;color:#a5551f;cursor:pointer;font-size:15px}
 .daybanner small{display:block;font-weight:400;color:#8a6a4a;margin-top:2px}
@@ -115,7 +131,9 @@ footer{margin:22px 0 10px;text-align:center;font-size:12px;color:#b3a48f}
   <ellipse cx="410" cy="120" rx="12" ry="4" fill="#f4ede0"/>
 </svg>
 <h1>Кулинария</h1>
-<div class="sub">Введите продукты — получите рецепты с процентом совпадения и подсказкой, что докупить</div>
+<div class="sub">Введите продукты — получите рецепты с процентом совпадения и подсказкой, что докупить
+<div class="visitors" id="visitors"><span class="vico"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg></span><span class="vlabel">Считаем гостей…</span><span class="vdot"></span></div>
+</div>
 </div>
 <div class="daybanner" id="dishDay" title="Нажмите, чтобы открыть рецепт"></div>
 
@@ -133,6 +151,7 @@ footer{margin:22px 0 10px;text-align:center;font-size:12px;color:#b3a48f}
     <button class="btn favbtn" id="favBtn">★ Избранное</button>
     <button class="btn ghost" id="shareBtn">📤 Поделиться</button>
     <button class="btn ghost" id="shopBtn">🛒 Покупки</button>
+    <button class="btn ghost" id="rankBtn">👨‍🍳 Мой стаж</button>
     <button class="btn ghost" id="randomBtn">🎲 Случайный</button>
     <button class="btn ghost" id="clearBtn">Очистить</button>
   </div>
@@ -619,7 +638,7 @@ function openRecipe(r){
     ((s.size>0 && m.missing.length) ? '<div class="buy">Докупи: ' + m.missing.join(', ') + '</div>' : '') +
     '<b>Как готовить:</b><ol>' + r.steps.map(function(st){ return '<li>' + st + '</li>'; }).join('') + '</ol>' +
     '<div class="advice"><b>Совет шефа:</b> ' + r.advice + '</div>' +
-    '<div style="margin-top:12px"><button class="btn" id="shopAdd">🛒 В список покупок</button></div>';
+    '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="shopAdd">🛒 В список покупок</button><button class="btn" id="cookDone" style="background:#3d7a35">✅ Я приготовил</button></div>';
   document.getElementById('modal').style.display = 'flex';
   var shopAdd = document.getElementById('shopAdd');
   if (shopAdd){
@@ -627,6 +646,14 @@ function openRecipe(r){
       var list = (m && m.missing && m.missing.length) ? m.missing.slice() : r.ing.slice();
       addMissing(r, list);
       shopAdd.textContent = '🛒 Добавлено';
+    };
+  }
+  var cookDone = document.getElementById('cookDone');
+  if (cookDone){
+    cookDone.onclick = function(){
+      addCooked(r);
+      cookDone.textContent = '✅ Засчитано!';
+      cookDone.disabled = true;
     };
   }
 }
@@ -739,6 +766,122 @@ function renderShop(){
 }
 document.getElementById('shopBtn').onclick = renderShop;
 updateShopBtn();
+
+/* ---------- поварской стаж ---------- */
+var RANKS = [
+  {min:0,  name:'Новичок'},
+  {min:1,  name:'Стажёр кухни'},
+  {min:5,  name:'Поварёнок'},
+  {min:10, name:'Повар'},
+  {min:20, name:'Старший повар'},
+  {min:40, name:'Шеф-повар'},
+  {min:75, name:'Легенда кухни'}
+];
+function cookedState(){
+  var st = {count:0, dishes:[]};
+  try{ st = JSON.parse(localStorage.getItem('kulinariya_cooked_v1')||'{}') || st; }catch(e){}
+  if (!st.count) st.count = 0;
+  if (!st.dishes) st.dishes = [];
+  return st;
+}
+function rankFor(n){
+  var cur = RANKS[0], next = null;
+  for (var i = 0; i < RANKS.length; i++){
+    if (n >= RANKS[i].min) cur = RANKS[i];
+    else { next = RANKS[i]; break; }
+  }
+  return {cur:cur, next:next};
+}
+function addCooked(r){
+  var st = cookedState();
+  if (st.dishes.indexOf(r.name) === -1){
+    st.dishes.push(r.name);
+    st.count++;
+    try{ localStorage.setItem('kulinariya_cooked_v1', JSON.stringify(st)); }catch(e){}
+    var rk = rankFor(st.count);
+    toast(rk.next ? ('+1 блюдо! Звание: ' + rk.cur.name + '. До «' + rk.next.name + '» — ' + (rk.next.min - st.count) + ' блюд') : '+1 блюдо! Вы — Легенда кухни 🏆');
+  } else {
+    toast('Это блюдо у вас уже в стаже');
+  }
+}
+function renderRank(){
+  var st = cookedState();
+  var rk = rankFor(st.count);
+  var html = '<button class="close">×</button><h2>👨‍🍳 Ваш поварской стаж</h2>' +
+    '<div class="rankrow">Звание: <b>' + rk.cur.name + '</b></div>' +
+    '<div style="font-size:13.5px;color:#6f6152">Приготовлено блюд: <b>' + st.count + '</b> · отмечено рецептов: ' + st.dishes.length + '</div>';
+  if (rk.next){
+    var prev = rk.cur.min, span = rk.next.min - prev, done = st.count - prev;
+    html += '<div class="rankbar"><div style="width:' + Math.round(done/span*100) + '%"></div></div>' +
+      '<div style="font-size:13px;color:#8a7a68">До звания «' + rk.next.name + '» — ' + (rk.next.min - st.count) + ' блюд</div>';
+  } else {
+    html += '<div style="font-size:13px;color:#3d7a35;margin-top:6px">Максимальное звание! Дальше — только легенды 🏆</div>';
+  }
+  html += '<ul class="rankslist">';
+  for (var i = 0; i < RANKS.length; i++){
+    html += '<li class="' + (st.count >= RANKS[i].min ? 'done' : '') + '">' + RANKS[i].name + ' — с ' + RANKS[i].min + ' блюд' + (i === 0 ? '' : '') + '</li>';
+  }
+  html += '</ul>' +
+    '<div style="font-size:12.5px;color:#8a7a68;margin-top:8px">Готовьте блюда на сайте и жмите «Я приготовил» в рецепте — стаж копится в вашем браузере.</div>';
+  document.getElementById('mbox').innerHTML = html;
+  document.getElementById('modal').style.display = 'flex';
+}
+document.getElementById('rankBtn').onclick = renderRank;
+
+/* ---------- счётчик гостей ---------- */
+(function(){
+  var el = document.getElementById('visitors');
+  if (!el) return;
+  var plural = function(n){
+    var d = n % 10, h = n % 100;
+    if (h >= 11 && h <= 14) return 'гостей';
+    if (d === 1) return 'гость';
+    if (d >= 2 && d <= 4) return 'гостя';
+    return 'гостей';
+  };
+  var EYE = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg>';
+  var shown = function(n, note){
+    el.innerHTML = '<span class="vico">' + EYE + '</span><span class="vnum">' + n + '</span><span class="vlabel">' + plural(n) + ' на сайте</span>' + (note ? '<span class="vnote">' + note + '</span><span class="vdot off"></span>' : '<span class="vdot"></span>');
+  };
+  var localCount = function(){
+    var st = {};
+    try{ st = JSON.parse(localStorage.getItem('kulinariya_visits_v1')||'{}'); }catch(e){}
+    var today = new Date().toDateString();
+    if (st.day !== today){ st = {day: today, total: (st.total || 0) + 1}; }
+    try{ localStorage.setItem('kulinariya_visits_v1', JSON.stringify(st)); }catch(e){}
+    return st.total || 1;
+  };
+  var markToday = function(){
+    try{ localStorage.setItem('kulinariya_visits_v1', JSON.stringify({day: new Date().toDateString(), total: localCountTotal()})); }catch(e){}
+  };
+  var localCountTotal = function(){
+    var st = {};
+    try{ st = JSON.parse(localStorage.getItem('kulinariya_visits_v1')||'{}'); }catch(e){}
+    return st.total || 1;
+  };
+  var NS = 'kulinariya-nizhny-novgorod';
+  var base = 'https://api.counterapi.dev/v1/' + NS;
+  var mustCount = false;
+  try{
+    var last = Number(localStorage.getItem('kulinariya_counted_at') || 0);
+    mustCount = (Date.now() - last) > 6 * 3600 * 1000;
+  }catch(e){ mustCount = true; }
+  var url = mustCount ? (base + '/up') : (base + '/count');
+  var ctrl = null;
+  if (typeof AbortController !== 'undefined') ctrl = new AbortController();
+  var opts = ctrl ? {signal: ctrl.signal} : {};
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); shown(localCountTotal() + (mustCount ? 1 : 0), 'счёт этого устройства'); }, 4000);
+  fetch(url, opts)
+    .then(function(res){ return res.ok ? res.json() : null; })
+    .then(function(d){
+      clearTimeout(timer);
+      if (d && typeof d.count === 'number'){
+        if (mustCount) markToday();
+        shown(d.count, '');
+      } else shown(localCountTotal() + (mustCount ? 1 : 0), 'счёт этого устройства');
+    })
+    .catch(function(){ clearTimeout(timer); shown(localCountTotal() + (mustCount ? 1 : 0), 'счёт этого устройства'); });
+})();
 
 /* ---------- блюдо дня ---------- */
 (function(){
