@@ -151,7 +151,7 @@ footer{text-align:center;color:#a99e8f;font-size:12.5px;margin-top:30px;padding:
 <button class="rsend" id="rsend">Отправить отзыв</button>
 <div class="pnote" id="rnote">Отзывы пока хранятся только в твоём браузере. Общая база отзывов — уже скоро.</div>
 <div id="rlist"></div></section>
-<footer>Сделано с ♥ для домашних экспериментов · Все рецепты — на простых продуктах · сборка v14 · 25.12.2026</footer>
+<footer>Сделано с ♥ для домашних экспериментов · Все рецепты — на простых продуктах · сборка v15 · 25.12.2026</footer>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <button class="fab" id="fab" aria-label="Поделиться сайтом">📤</button>
@@ -310,7 +310,7 @@ function save(){localStorage.setItem('igdata',JSON.stringify({fridge:[...S.fridg
 
 /* --- фото v12: три канала запроса с таймером 6 с, ленивая загрузка,
    защита от дублей картинок, запасная доставка через wsrv.nl --- */
-const PHVER='igphoto_v13';
+const PHVER='igphoto_v15';
 let PMAP={};
 try{PMAP=JSON.parse(localStorage.getItem(PHVER)||'{}');}catch(e){}
 const USEDURL=new Set();
@@ -334,6 +334,12 @@ function wikiApi(params){
  const p2='https://corsproxy.io/?'+encodeURIComponent(qs);
  return fetchX(qs,6000).catch(()=>fetchX(p1,6000)).catch(()=>fetchX(p2,6000));
 }
+ function commonsApi(params){
+ const qs='https://commons.wikimedia.org/w/api.php?'+params;
+ const p1='https://api.allorigins.win/raw?url='+encodeURIComponent(qs);
+ const p2='https://corsproxy.io/?'+encodeURIComponent(qs);
+ return fetchX(qs,6000).catch(()=>fetchX(p1,6000)).catch(()=>fetchX(p2,6000));
+}
 
 function picOf(pages){
  for(const id in pages){const p=pages[id];
@@ -349,13 +355,28 @@ async function loadOne(t){
   let u=picOf((d&&d.query&&d.query.pages)||{});
   if(u&&USEDURL.has(u))u=null;
   if(!u){
-   const sq='action=query&format=json&origin=*&list=search&srnamespace=0&srlimit=5&srsearch='+encodeURIComponent(t);
-   const d2=await wikiApi(sq);
+   const sq='action=query&format=json&origin=*&list=search&srnamespace=6&srlimit=6&srsearch='+encodeURIComponent(t+' filetype:bitmap');
+   const c=await commonsApi(sq);
+   const files=((c&&c.query&&c.query.search)||[]).map(x=>x.title).filter(Boolean);
+   if(files.length){
+    const ci=await commonsApi('action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=640&titles='+files.map(encodeURIComponent).join('|'));
+    const pgs=(ci&&ci.query&&ci.query.pages)||{};
+    for(const id in pgs){const p=pgs[id];const ii=p&&p.imageinfo&&p.imageinfo[0];
+     const uu=(ii&&(ii.thumburl||ii.url))||null;
+     if(uu&&!USEDURL.has(uu)&&!/(svg|gif)$/i.test(uu)&&!/портрет|portrait/i.test(pgs[id].title||'')){u=uu;break;}}
+   }
+  }
+  if(!u){
+   const sq2='action=query&format=json&origin=*&list=search&srnamespace=0&srlimit=6&srsearch='+encodeURIComponent(t+' блюдо');
+   const d2=await wikiApi(sq2);
    const hits=(d2&&d2.query&&d2.query.search)||[];
    for(const h of hits){
     if(!h.title)continue;
-    const d3=await wikiApi(base+encodeURIComponent(h.title));
-    const u2=picOf((d3&&d3.query&&d3.query.pages)||{});
+    const d3=await wikiApi(base+encodeURIComponent(h.title)+'&clcategories='+encodeURIComponent('Категория:Блюда по алфавиту'));
+    const pg=(d3&&d3.query&&d3.query.pages)||{};let hasFood=false;
+    for(const id in pg){if(pg[id].categories&&pg[id].categories.length)hasFood=true;}
+    if(!hasFood)continue;
+    const u2=picOf(pg);
     if(u2&&!USEDURL.has(u2)){u=u2;break;}
    }
   }
