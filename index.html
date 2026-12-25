@@ -151,7 +151,7 @@ footer{text-align:center;color:#a99e8f;font-size:12.5px;margin-top:30px;padding:
 <button class="rsend" id="rsend">Отправить отзыв</button>
 <div class="pnote" id="rnote">Отзывы пока хранятся только в твоём браузере. Общая база отзывов — уже скоро.</div>
 <div id="rlist"></div></section>
-<footer>Сделано с ♥ для домашних экспериментов · Все рецепты — на простых продуктах · сборка v12 · 25.12.2026</footer>
+<footer>Сделано с ♥ для домашних экспериментов · Все рецепты — на простых продуктах · сборка v14 · 25.12.2026</footer>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <button class="fab" id="fab" aria-label="Поделиться сайтом">📤</button>
@@ -268,7 +268,7 @@ const RECIPES=[{"n":"Яйцо в хлебе","c":"Завтраки","t":5,"d":1,
 {"n":"Куриные рулетики с сыром","c":"Закуски","t":30,"d":2,"i":["куриное филе","сыр","чеснок","масло растительное"],"s":["Отбить кусочки филе плоско","Посолить, положить полоску сыра с чесноком","Свернуть рулетики и сколоть зубочисткой","Обжарить по 4 минуты с каждой стороны под крышкой"],"w":"Куриный рулет","e":"🍗"},
 {"n":"Сметанный соус с чесноком","c":"Закуски","t":5,"d":1,"i":["сметана","чеснок","зелень","соль"],"s":["Смешать сметану с давленым чесноком","Добавить рубленую зелень","Посолить по вкусу","Подавать к пельменям, драникам или овощам"],"w":"Соус","e":"🥣"},
 {"n":"Овсяное печенье из 2 ингредиентов","c":"Десерты","t":25,"d":1,"i":["овсянка","банан","мёд"],"s":["Измельчить овсянку в блендере или взять мелкую","Размять бананы и смешать с овсянкой","Выкладывать ложкой на противень с пергаментом","Запекать 15–20 минут при 180°C"],"w":"Овсяное печенье","e":"🍪"},
-{"n":"Шоколадный кекс в кружке","c":"Десерты","t":5,"d":1,"i":["мука","какао","сахар","молоко","масло сливочное"],"s":["Смешать в кружке 4 ложки муки, 2 какао и 3 сахара","Добавить 3 ложки молока и ложку растопленного масла","Перемешать вилкой до однородности","Готовить в микроволновке 90 секунд на максимальной мощности"],"w":"Кекс в кружке","e":"🍫"},
+{"n":"Шоколадный кекс в кружке","c":"Десерты","t":5,"d":1,"i":["мука","какао","сахар","молоко","масло сливочное"],"s":["Смешать в кружке 4 ложки муки, 2 какао и 3 сахара","Добавить 3 ложки молока и ложку растопленного масла","Перемешать вилкой до однородности","Готовить в микроволновке 90 секунд на максимальной мощности"],"w":"Капкейк","e":"🍫"},
 {"n":"Ленивые вареники","c":"Десерты","t":30,"d":1,"i":["творог","мука","яйцо","сахар","сметана"],"s":["Растереть творог с яйцом и сахаром","Добавить муку и замесить мягкое тесто","Раскатать колбаску, нарезать ромбиками","Отваривать в кипящей воде 2–3 минуты после всплытия, подавать со сметаной"],"w":"Ленивые вареники","e":"🥟"},
 {"n":"Творожная запеканка","c":"Десерты","t":45,"d":1,"i":["творог","яйцо","мука","сахар","сметана"],"s":["Растереть творог с яйцами и сахаром","Добавить муку и сметану, перемешать","Выложить в смазанную форму","Запекать 35 минут при 180°C до золотистости"],"w":"Творожная запеканка","e":"🥧"},
 {"n":"Банановое мороженое","c":"Десерты","t":5,"d":1,"i":["банан","йогурт","мёд"],"s":["Нарезать замороженные бананы кружочками (заморозить заранее на 3 часа)","Взбить блендером с йогуртом и мёдом","Взбивать до кремовой текстуры, как у мороженого","Разложить по креманкам и подать сразу"],"w":"Мороженое","e":"🍦"},
@@ -308,9 +308,9 @@ S.poll=d.poll||null;
 REV=Array.isArray(d.rev)?d.rev:[];}catch(e){}}
 function save(){localStorage.setItem('igdata',JSON.stringify({fridge:[...S.fridge],favs:[...S.favs],cooked:[...S.cooked],poll:S.poll,rev:REV}));}
 
-/* --- фото v12: три канала запроса с таймером 8 с, ленивая загрузка,
+/* --- фото v12: три канала запроса с таймером 6 с, ленивая загрузка,
    защита от дублей картинок, запасная доставка через wsrv.nl --- */
-const PHVER='igphoto_v12';
+const PHVER='igphoto_v13';
 let PMAP={};
 try{PMAP=JSON.parse(localStorage.getItem(PHVER)||'{}');}catch(e){}
 const USEDURL=new Set();
@@ -321,7 +321,7 @@ function fresh(t){const f=FAILS[t];return !f||(Date.now()-f)>300000;}
 function fetchX(url,ms){
  return new Promise((res,rej)=>{
   const ctl=typeof AbortController!=='undefined'?new AbortController():null;
-  const to=setTimeout(()=>{if(ctl)ctl.abort();rej(new Error('timeout'));},ms||8000);
+  const to=setTimeout(()=>{if(ctl)ctl.abort();rej(new Error('timeout'));},ms||6000);
   fetch(url,ctl?{signal:ctl.signal}:{}).then(r=>{clearTimeout(to);
    return r.ok?r.json():Promise.reject(new Error('http'+r.status));})
    .then(d=>{res(d);}).catch(e=>{clearTimeout(to);rej(e);});
@@ -332,7 +332,7 @@ function wikiApi(params){
  const qs='https://ru.wikipedia.org/w/api.php?'+params;
  const p1='https://api.allorigins.win/raw?url='+encodeURIComponent(qs);
  const p2='https://corsproxy.io/?'+encodeURIComponent(qs);
- return fetchX(qs,8000).catch(()=>fetchX(p1,8000)).catch(()=>fetchX(p2,8000));
+ return fetchX(qs,6000).catch(()=>fetchX(p1,6000)).catch(()=>fetchX(p2,6000));
 }
 
 function picOf(pages){
@@ -370,16 +370,19 @@ async function loadOne(t){
 
 let Q=[],QSET={},RUN=false;
 function enqueue(w,hot){if(QSET[w])return;QSET[w]=1;if(hot)Q.unshift(w);else Q.push(w);pump();}
+function paintOne(w){
+ document.querySelectorAll('#grid .card').forEach(c=>{
+  if(c.dataset.w===w){const r=RECIPES.find(x=>x.w===w);if(r)fillPh(c.querySelector('.ph'),r);}
+ });
+ if(MODALR&&MODALR.w===w&&MODALPIC)fillPh(MODALPIC,MODALR);
+ const dr=RECIPES[dayIdx()];if(dr&&dr.w===w)renderDod();
+}
 async function pump(){
  if(RUN)return;RUN=true;
  while(Q.length){
-  const w=Q.shift();
-  await loadOne(w);
-  document.querySelectorAll('#grid .card').forEach(c=>{
-   if(c.dataset.w===w){const r=RECIPES.find(x=>x.w===w);if(r)fillPh(c.querySelector('.ph'),r);}
-  });
-  if(MODALR&&MODALR.w===w&&MODALPIC)fillPh(MODALPIC,MODALR);
-  const dr=RECIPES[dayIdx()];if(dr&&dr.w===w)renderDod();
+  const batch=Q.splice(0,3);
+  await Promise.allSettled(batch.map(w=>loadOne(w)));
+  batch.forEach(paintOne);
  }
  RUN=false;
 }
@@ -391,7 +394,7 @@ function observe(c){
  if(!('IntersectionObserver' in window)){enqueue(w,false);return;}
  if(!OBS)OBS=new IntersectionObserver(es=>{
   es.forEach(e=>{if(e.isIntersecting){OBS.unobserve(e.target);enqueue(e.target.dataset.w,false);}});
- },{rootMargin:'250px'});
+ },{rootMargin:'500px'});
  OBS.observe(c);
 }
 
